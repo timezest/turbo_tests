@@ -79,6 +79,12 @@ module TurboTests
           @parallel_options
         )
 
+      if @parallel_options[:only_group]
+        tests_in_groups = @parallel_options[:only_group].map { |i| tests_in_groups[i - 1] }.compact
+        # handle_messages waits for this many processes to exit.
+        @num_processes = tests_in_groups.size
+      end
+
       setup_tmp_dir
 
       subprocess_opts = {
