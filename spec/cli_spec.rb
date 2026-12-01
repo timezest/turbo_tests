@@ -78,6 +78,33 @@ Fixture of spec file with pending failed examples is implemented but skipped wit
     end
   end
 
+  describe "--only-group" do
+    # By file size, pending_exceptions_spec.rb is in group 1 and failing_spec.rb in group 2.
+    subject(:output) do
+      `bundle exec turbo_tests -f d -n 2 ./fixtures/rspec/failing_spec.rb ./fixtures/rspec/pending_exceptions_spec.rb -- --only-group #{group}`.strip
+    end
+
+    context "with group 1" do
+      let(:group) { 1 }
+
+      it "runs only that group's files and exits", :aggregate_failures do
+        expect($?.exitstatus).to eql(0)
+        expect(output).to start_with("1 processes for 1 specs")
+        expect(output).to include("3 examples, 0 failures, 3 pending")
+        expect(output).not_to include("Failing example group")
+      end
+    end
+
+    context "with groups 1 and 2" do
+      let(:group) { "1,2" }
+
+      it "runs both groups" do
+        expect(output).to start_with("2 processes for 2 specs")
+        expect(output).to include("4 examples, 1 failure, 3 pending")
+      end
+    end
+  end
+
   describe "extra_failure_lines" do
     let(:fixture) { "./fixtures/rspec/failing_spec.rb" }
 
